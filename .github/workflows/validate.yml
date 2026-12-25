@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m py_compile app.py
-      - run: test -s static/index.html && test -s requirements.txt
+      - run: python -m py_compile app.py mg_transcribe.py mg_captions.py launcher.py
+      - run: test -s static/index.html && test -s requirements.txt && test -s installer.iss

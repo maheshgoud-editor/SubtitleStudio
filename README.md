@@ -1,51 +1,45 @@
 ---
 title: Subtitle Studio
 emoji: 🎬
-colorFrom: blue
-colorTo: indigo
+colorFrom: emerald
+colorTo: teal
 sdk: docker
 app_port: 7860
 pinned: false
 ---
 
-# Subtitle Studio — Auto Caption Generator
+# Subtitle Studio v2 — Transcription & Captions (MG TOOLS Engine)
 
-A responsive video/audio transcription workspace powered by faster-whisper.
+A clean, fast **Transcription & Captions** studio powered by the exact **MG TOOLS** Whisper engine (`Tara` + `Hinglish-Apex`) and fixed **libass/FFmpeg** subtitle renderer.
+
+Works **100% offline on Windows** (using the Release installer + model zips) AND **online on Hugging Face Spaces / Docker**.
+
+## Windows Offline Install (3 Files from Releases)
+1. Go to the [**Releases**](../../releases) page of this repository.
+2. Download these **3 files into ONE folder** (e.g. `Downloads\SubtitleStudio\`):
+   - `SubtitleStudio-Setup.exe`
+   - `tara-model.zip` *(~1.45 GB — Hindi/Hinglish mixed-code + English)*
+   - `apex-model.zip` *(~781 MB — Native Roman Hinglish)*
+3. Double-click **`SubtitleStudio-Setup.exe`** — it installs the app and **automatically extracts both models** into `%LOCALAPPDATA%\Programs\SubtitleStudio\models\asr\`!
+4. Open **Subtitle Studio** from the Desktop shortcut — 100% offline, no internet needed.
 
 ## Features
-- Upload MP4, MOV, MKV, AVI, MP3, WAV, M4A, FLAC, AAC, OGG and WebM
-- Automatic language detection or manual selection
-- Original speech transcription, English translation, Hindi translation and Hinglish transliteration
-- Video preview with timed captions, 20 caption styles with a live preview
-- Editable transcript, search and caption styling
-- SRT, VTT and TXT export
-- Burned-in styled MP4 export (captions rendered permanently into the video)
+- **Transcription**
+  - **Tara** (`<|mixedcode|>`) for accurate Hindi + English mixed speech & English
+  - **Hinglish-Apex** for native Roman-script Hinglish (no fake transliteration)
+  - Clean FFmpeg 16 kHz `f32le` decoding, smart VAD, hallucination & EOF ghost-word filtering
+  - Word-level confidence highlights (yellow marks on unsure words)
+  - Inline Edit Text, Find & Replace, **Text / YouTube 16:9 / Reel 9:16** tabs
+  - Export **SRT**, **VTT**, or **TXT**
+- **Captions**
+  - 12 creator templates (`Spotlight`, `Classic Bold`, `Lime Pop`, `Karaoke Sweep`, `Word Box`, `Black Box`, `Punch`, `Bounce In`, `Typewriter`, `Neon Glow`, `Keyword Gold`, `Cinema`)
+  - Live drag-to-place positioning over 9:16, 16:9 & 1:1 videos
+  - Fixed single-backslash ASS export so outlines, boxes, karaoke sweeps, highlights, and pop animations burn into MP4 accurately
+  - Works with Devanagari + Latin text
 
-## Hosting
-This repository includes a Dockerfile and Hugging Face Spaces Docker metadata. To publish it, create a new Docker Space and import this repository. The first transcription downloads the Whisper model, so the first request can take several minutes.
-
-### Configuration (environment variables)
-- `MAX_UPLOAD_MB` (default `500`) - maximum upload size in MB for both transcription and MP4 export.
-- `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_SECONDS` (default `8` requests / `600` seconds) - simple per-IP rate limit on the transcription and export endpoints. This is in-memory only and resets on restart; for serious production traffic, put a real rate limiter/WAF in front instead.
-- `MAX_CACHED_MODELS` (default `2`) - how many Whisper model sizes stay loaded in RAM at once (LRU eviction beyond this).
-- `WHISPER_DEVICE` (default `cpu`) - CPU works everywhere with no setup. Set to `cuda` only on a host you've confirmed has a working CUDA + cuBLAS install (GPU is not auto-detected, since a broken/missing CUDA runtime fails lazily on the first transcription instead of at startup).
-- `SARVAM_API_KEY` - only needed if you select the optional, paid Sarvam engine from the UI. Not required for the default local Whisper engine.
-
-## Local Windows run
-1. Install Python 3.10 or 3.11 and FFmpeg.
-2. In this folder run:
-   ```bat
-   python -m venv .venv
-   .venv\\Scripts\\activate
-   pip install -r requirements.txt
-   uvicorn app:app --reload
-   ```
-3. Open http://127.0.0.1:8000
-
-## Limitations
-- Hindi/English translation falls back to an online Google Translate service when Whisper's own output needs cleanup; this needs internet access on the server.
-- Hinglish is basic transliteration and may need proofreading.
-- Speaker diarization, batch processing and waveform editing are not implemented.
-- The optional Sarvam engine (Saaras v4) is paid (free credits on signup, then pay-as-you-go) and requires your own `SARVAM_API_KEY`; the default local Whisper engine is free and does not need it.
-- The per-IP rate limit is in-memory only (resets on restart) and is meant to stop casual abuse, not to replace proper infrastructure for a production/public launch.
-- This is an evolving project; test with real media before relying on it for production use.
+## Environment Variables (Online / Docker)
+- `TARA_MODEL_ID` / `APEX_MODEL_ID` — optional Hugging Face CTranslate2 model repo IDs for online use
+- `DEFAULT_WHISPER_MODEL` (default `large-v3-turbo`) — fallback model when Tara/Apex are not installed locally
+- `WHISPER_DEVICE` (`auto`, `cpu`, or `cuda`)
+- `SARVAM_API_KEY` — optional paid Sarvam Saaras v4 API engine
+- `MAX_UPLOAD_MB` (default `1024`)

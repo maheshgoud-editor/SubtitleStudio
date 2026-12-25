@@ -1,250 +1,839 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Subtitle Studio — Auto Caption Generator</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subtitle Studio — Transcription & Captions</title>
 <style>
-:root{--bg:#0b1018;--panel:#111b29;--panel2:#152235;--line:#26364b;--text:#edf4ff;--muted:#91a2b8;--blue:#2585ff;--cyan:#35d6ef;--pink:#ed45cf;--green:#21c779}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#1b3150 0,#0b1018 48%);color:var(--text);font:14px Inter,system-ui,Segoe UI,sans-serif}
-header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0c1420dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:14px}.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#168cff,#23d2e9);display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff}.brand h1{font-size:19px;margin:0}.brand p{color:var(--muted);margin:3px 0 0;font-size:12px}
-.header-actions{display:flex;gap:10px}.ghost,.btn{border:1px solid var(--line);background:#142033;color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer}.btn.primary{background:linear-gradient(100deg,#1479f8,#1760e8);border:0;font-weight:750}.btn.green{background:linear-gradient(100deg,#13b96b,#18d17a);border:0;color:#042013;font-weight:800}.btn:disabled{opacity:.45;cursor:not-allowed}
-main{max-width:1500px;margin:auto;padding:22px;display:grid;grid-template-columns:340px minmax(380px,1fr) 350px;gap:16px;align-items:start}
-.panel{background:linear-gradient(160deg,#142033,#101925);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 40px #0003}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);font-weight:750;display:flex;justify-content:space-between;align-items:center}.panel-body{padding:16px}.left,.center,.right{display:grid;gap:15px}
-.drop{border:1.5px dashed #47627e;border-radius:12px;min-height:158px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;background:#0c1725}.drop:hover{border-color:var(--cyan);background:#11243a}.drop .cloud{font-size:30px;color:#65baff}.drop strong{display:block;margin:7px 0}.muted{color:var(--muted);font-size:12px}.field{margin-bottom:14px}.field label{display:block;color:#c9d8e9;font-size:12px;margin-bottom:7px}select,input[type=text]{width:100%;background:#0b1522;border:1px solid #30435b;color:var(--text);padding:11px;border-radius:8px;outline:none}select:focus,input:focus{border-color:var(--blue)}
-.check{display:flex;align-items:center;gap:9px;margin:12px 0;color:#cbd8e8;font-size:13px}.check input{accent-color:var(--blue)}
-video{width:100%;max-height:440px;background:#05080d;display:block;border-radius:10px}.preview-empty{height:310px;display:grid;place-items:center;text-align:center;color:var(--muted);background:#080e17;border-radius:10px}
-.preview-wrap{padding:12px}.video-stage{position:relative;background:#05080d;border-radius:10px;overflow:hidden;margin:0 auto;width:100%;aspect-ratio:16/9;max-height:68vh;display:flex;align-items:center;justify-content:center}.video-stage.portrait{width:min(100%,380px)}.video-stage.square{width:min(100%,560px)}.video-stage video{width:100%;height:100%;max-height:68vh;object-fit:contain;display:block}.live-caption{position:absolute;left:5%;right:5%;bottom:9%;text-align:center;pointer-events:none;font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}.live-caption span{display:inline-block;padding:7px 13px;border-radius:7px;background:#000a;max-width:95%}.template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px;max-height:520px;overflow:auto}.template-card{border:1px solid #30435b;border-radius:10px;padding:8px;background:#0b1522;color:#dceaff;cursor:pointer;text-align:left;min-width:0}.template-card strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px}.template-card.active{border:2px solid var(--cyan);background:#12304a}.template-card .sample{display:block;min-height:66px;padding:8px 5px;text-align:center;font-size:12px;font-weight:850;line-height:1.35;overflow:hidden;border-radius:7px}.template-card .sample-line{display:block;white-space:normal;overflow-wrap:anywhere}.template-card .sample-en{margin-top:4px}.template-card[data-template='bold'] .sample{background:#ffe600;color:#111;text-shadow:none}.template-card[data-template='gradient'] .sample{background:linear-gradient(100deg,#7600ff,#ed36a9,#087cff);color:white}.template-card[data-template='bar'] .sample{background:#07131d;border-left:5px solid #00e6ff}.template-card[data-template='brush'] .sample{background:#ffe000;color:#111;border-radius:45% 10% 40% 12%}.template-card[data-template='glass'] .sample{background:#00d9ff33;border:1px solid #21dfff;box-shadow:0 0 12px #00d9ff}.template-card[data-template='rounded'] .sample{background:#222;border:2px solid #8995a5;border-radius:18px}.template-card[data-template='typewriter'] .sample{font-family:monospace;letter-spacing:2px;border-right:2px solid white}.template-card[data-template='outline'] .sample{-webkit-text-stroke:1px #111;text-shadow:2px 2px #000}.template-card[data-template='minimal'] .sample{background:transparent;border-left:5px solid #bd42ff}.template-card[data-template='pop3d'] .sample{text-shadow:2px 3px #a22,4px 5px #000}.template-card .sample b{color:#ffd400}
-.template-card[data-template='simple'] .sample{color:#fff;text-shadow:0 2px 4px #000;background:#0008}
-.template-card[data-template='word-highlight'] .sample{background:#101827;color:#fff}.template-card[data-template='word-highlight'] .sample-line:first-child{color:#ffd400}
-.template-card[data-template='karaoke'] .sample{background:#170d2c;color:#fff;box-shadow:inset 0 -4px #8b5cff}
-.template-card[data-template='bold'] .sample{font-size:14px;font-weight:1000;text-shadow:1px 2px #000}
-.template-card[data-template='dual'] .sample{background:linear-gradient(transparent 48%,#000 48%);border-bottom:4px solid #ffd400;border-radius:2px}
-.template-card[data-template='sentence-box'] .sample{background:#000c;border:1px solid #00cfff;border-radius:10px}
-.template-card[data-template='brush'] .sample{background:#ffe000;color:#111;border-radius:48% 12% 42% 15%;transform:rotate(-1deg);padding:13px 18px}
-.template-card[data-template='pop3d'] .sample{text-shadow:2px 3px #a22,4px 5px #000,-1px -1px #fff;-webkit-text-stroke:.3px #111}
-.template-card[data-template='keyword'] .sample-line b{color:#111;background:#ffd400;border-radius:4px;padding:1px 4px}
-.template-card[data-template='bounce'] .sample-line:first-child{display:inline-block;background:#087cff;color:white;padding:4px 8px;border-radius:9px;transform:translateY(-3px);box-shadow:0 4px 0 #0754aa}
-.template-card[data-template='emoji'] .sample:before{content:'💡 ';font-size:18px}
-.template-card[data-template='subtle'] .sample{background:#121a2acc;border-left:5px solid #a64dff;border-radius:8px}
-.template-card[data-template='blocks'] .sample-line:first-child{display:inline-block;background:#111;border:1px dashed #ffd400;border-radius:5px;padding:5px 8px}
-.template-card[data-template='outline'] .sample{-webkit-text-stroke:.8px #fff;text-shadow:2px 2px #000,-2px -2px #000;color:transparent!important;background:#101827}
-.template-card[data-template='minimal'] .sample{background:transparent;border-left:5px solid #bd42ff;border-radius:0}
-.template-card[data-template='bar'] .sample{background:#07131d;border-left:5px solid #00e6ff}
-.template-card[data-template='gradient'] .sample{background:linear-gradient(100deg,#7600ff,#ed36a9,#087cff);color:white}
-.template-card[data-template='rounded'] .sample{background:#222;border:2px solid #8995a5;border-radius:18px}
-.template-card[data-template='glass'] .sample{background:#00d9ff33;border:1px solid #21dfff;box-shadow:0 0 12px #00d9ff}
-.template-card[data-template='typewriter'] .sample{font-family:monospace;letter-spacing:2px;border-right:2px solid white;background:#101827}.live-caption{position:absolute;z-index:3;left:50%;top:86%;bottom:auto;right:auto;transform:translate(-50%,-50%);text-align:center;pointer-events:auto;cursor:grab;touch-action:none;width:min(86%,720px);max-width:86%;min-width:0;max-height:34%;overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.18;box-sizing:border-box;font-size:clamp(12px,3.2vw,30px)}.live-caption:active{cursor:grabbing}.live-caption>span{display:block;width:100%;max-width:100%;min-width:0;padding:7px 12px;border-radius:7px;background:transparent!important;white-space:normal;overflow-wrap:anywhere;word-break:normal;box-sizing:border-box}.live-caption .word{display:inline!important;background:transparent!important;padding:0 2px!important;width:auto!important}.live-caption .active-word{color:#ffe500;background:#111!important;border-radius:5px;padding:1px 5px!important}.preview-hint{font-size:11px;color:var(--muted);padding:6px 2px}.caption-mode{margin-top:12px}.player-controls{display:flex;align-items:center;gap:12px;padding:12px 4px 2px;color:var(--muted)}input[type=range]{flex:1;accent-color:var(--blue)}
-.caption-preview{position:relative;margin-top:10px;border-radius:10px;overflow:hidden;background:#060a11;min-height:56px;display:grid;place-items:center;padding:10px}.caption-preview span{font-size:22px;font-weight:800;text-align:center;text-shadow:0 2px 4px #000;background:#000b;padding:8px 15px;border-radius:6px}
-.transcript-tools{display:flex;gap:8px;margin-bottom:12px}.transcript-tools input{flex:1}.segments{max-height:490px;overflow:auto;display:grid;gap:7px}.segment{display:grid;grid-template-columns:55px 1fr 34px;gap:9px;align-items:center;padding:10px;background:#0d1826;border:1px solid #24354b;border-radius:9px}.segment.active{border-color:var(--blue);background:#102847}.time{color:#9db0c6;font-variant-numeric:tabular-nums;font-size:12px}.segment textarea{width:100%;resize:vertical;min-height:38px;background:transparent;border:0;color:var(--text);font:inherit;outline:none}.iconbtn{background:#1a2b40;border:1px solid #314963;color:#cde2f8;border-radius:7px;padding:7px;cursor:pointer}
-.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.style{background:#0c1725;border:1px solid #2c3e54;border-radius:9px;padding:13px 5px;text-align:center;cursor:pointer}.style b{font-size:22px}.style small{display:block;color:var(--muted);margin-top:5px}.style.selected{border:2px solid var(--blue)}
-.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.export-grid .btn{width:100%}.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}.progress{height:5px;background:#233247;border-radius:10px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2288ff,#35d6ef);transition:width .3s}
- .progress i.indeterminate{width:35%;animation:progressMove 1.2s ease-in-out infinite alternate}@keyframes progressMove{from{transform:translateX(-80%)}to{transform:translateX(190%)}}footer{color:#6e8199;text-align:center;padding:12px 20px 26px;font-size:11px}
-@media(max-width:1100px){main{grid-template-columns:300px 1fr}.right{grid-column:1/-1;grid-template-columns:1fr 1fr}.right .panel:first-child{grid-row:span 2}}
-@media(max-width:760px){header{padding:0 14px}.brand p,.header-actions .ghost{display:none}main{display:flex;flex-direction:column;padding:12px}.left,.center,.right{width:100%}.right{display:grid;grid-template-columns:1fr}.preview-empty{height:220px}}
+:root{
+  --bg:#0b1513; --panel:#111f1c; --card:#162824; --hover:#1c332e;
+  --line:#243f38; --text:#e8f2ef; --muted:#8aa59d; --accent:#3ee0b5;
+  --accent-ink:#062119; --warn:#ffd659; --danger:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+body{display:grid;grid-template-columns:220px 1fr 340px;grid-template-rows:56px 1fr;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#3ee0b5,#1fa582);color:#041c15;font-weight:900;display:grid;place-items:center;font-size:13px;letter-spacing:-.5px}
+.brand h1{margin:0;font-size:16px;font-weight:700}
+.brand small{color:var(--muted);font-size:11px;display:block;margin-top:-2px}
+.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;padding:4px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--accent);border-color:#266957;background:#0f2a23}
 
-/* Twenty caption presets — same style is used by the live video overlay and export theme. */
-.tpl-simple{color:#fff!important;text-shadow:0 2px 5px #000}
-.tpl-word-highlight .active-word,.tpl-keyword .active-word{color:#111!important;background:#ffd400!important;padding:1px 6px!important;border-radius:5px}
-.tpl-karaoke .active-word{color:#fff!important;background:#7800ff!important;padding:2px 7px!important;border-radius:6px;box-shadow:0 0 14px #8b5cff}
-.tpl-bold{color:#ffe600!important;font-weight:950;text-shadow:0 2px 5px #000}
-.tpl-rounded{color:#eef2f6!important;background:#111d!important;border:1px solid #8995a5;border-radius:20px!important;padding:12px 18px!important}
-.tpl-bar{color:#d7fbff!important;background:#07131ddd!important;border-left:6px solid #00e6ff;border-radius:5px!important;padding:12px 20px!important}
-.tpl-dual{color:#fff6d2!important;background:linear-gradient(transparent 48%,#000 48%)!important;border-bottom:5px solid #ffd400;border-radius:2px!important;padding:10px 18px!important}
-.tpl-gradient{color:#fff!important;font-weight:800;background:linear-gradient(100deg,#7600ff,#ed36a9,#087cff)!important;border-radius:12px!important;padding:12px 18px!important}
-.tpl-outline{color:#fff!important;-webkit-text-stroke:1px #111;text-shadow:2px 2px #000,-2px -2px #000,2px -2px #000,-2px 2px #000}
-.tpl-sentence-box{color:#dffbff!important;background:#000c!important;border:1px solid #00cfff!important;border-radius:10px!important;padding:12px 18px!important}
-.tpl-brush{background:#ffe000!important;color:#101010!important;border-radius:48% 12% 42% 15%!important;padding:12px 22px!important;transform:rotate(-1deg)}
-.tpl-pop3d{color:#ffe9e9!important;text-shadow:2px 3px #a22,4px 5px #000,-1px -1px #fff!important;-webkit-text-stroke:.4px #111}
-.tpl-minimal{color:#eadcff!important;background:transparent!important;border-left:5px solid #bd42ff!important;border-radius:0!important;padding:8px 18px!important}
-.tpl-keyword .active-word{color:#111!important;background:#ffd400!important}
-.tpl-bounce .active-word{display:inline-block;color:#fff!important;background:#087cff!important;border-radius:9px;padding:3px 9px!important;transform:translateY(-5px);box-shadow:0 0 0 5px #087cff33}
-.tpl-emoji:before{content:"💡 ";}.tpl-emoji{color:#fff6e0!important;background:#0009!important;border-radius:9px!important;padding:10px 16px!important}
-.tpl-glass{color:#eafdff!important;background:#00d9ff33!important;border:1px solid #21dfff!important;border-radius:12px!important;box-shadow:0 0 16px #00d9ff!important;backdrop-filter:blur(8px)}
-.tpl-typewriter{color:#d8ffe0!important;font-family:monospace!important;letter-spacing:2px;background:transparent!important;border-right:2px solid #fff;border-radius:0!important}
-.tpl-subtle{color:#f1e6ff!important;background:#121a2acc!important;border-left:5px solid #a64dff!important;border-radius:8px!important;padding:10px 18px!important}
-.tpl-blocks .word{display:inline-block!important;border:1px solid #ffd400!important;border-radius:5px!important;margin:2px!important;padding:2px 5px!important;background:#111!important}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font:600 14px/1 inherit;cursor:pointer;transition:.15s}
+.navbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.navbtn:hover{background:var(--card);color:var(--text)}
+.navbtn.on{background:#16332b;color:var(--accent);border-color:#286152}
+.drop-side{margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;background:#0e1b18;color:var(--muted);font-size:12px;transition:.15s}
+.drop-side:hover,.drop-side.drag{border-color:var(--accent);color:var(--text);background:#122520}
+.drop-side strong{display:block;color:var(--text);margin-bottom:3px;font-size:13px}
+.filebox{margin-top:8px;padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12px}
+.filebox b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.filebox span{color:var(--muted);font-size:11px}
 
-.preview-modal{position:fixed;inset:0;z-index:50;background:#05080df5;display:flex;flex-direction:column;padding:14px}.preview-modal[hidden]{display:none}.preview-modal-head{display:flex;justify-content:space-between;padding:8px}.preview-modal #previewModalStage{flex:1;min-height:0;display:grid;place-items:center}.preview-modal .video-stage{max-height:calc(100vh - 90px)}
-.template-card .sample{min-height:56px;padding:8px 10px;border-radius:8px;display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:11px;font-weight:850;text-align:center;overflow:hidden}
-.template-card .sample-line{display:block;white-space:nowrap}
-.template-card[data-template='bold'] .sample{background:#ffe600;color:#111;text-shadow:none}
-.template-card[data-template='gradient'] .sample{background:linear-gradient(100deg,#7600ff,#ed36a9,#087cff);color:#fff}
-.template-card[data-template='bar'] .sample{background:#07131d;border-left:5px solid #00e6ff}
-.template-card[data-template='brush'] .sample{background:#ffe000;color:#111;border-radius:45% 10% 40% 12%}
-.template-card[data-template='glass'] .sample{background:#00d9ff33;border:1px solid #21dfff;box-shadow:0 0 12px #00d9ff}
-.template-card[data-template='rounded'] .sample{background:#222;border:2px solid #8995a5;border-radius:18px}
-.template-card[data-template='typewriter'] .sample{font-family:monospace;letter-spacing:2px;border-right:2px solid white}
-.template-card[data-template='outline'] .sample{-webkit-text-stroke:1px #111;text-shadow:2px 2px #000}
-.template-card[data-template='minimal'] .sample{background:transparent;border-left:5px solid #bd42ff}
-.template-card[data-template='pop3d'] .sample{text-shadow:2px 3px #a22,4px 5px #000}
-.template-card[data-template='dual'] .sample{background:linear-gradient(transparent 48%,#000 48%);border-bottom:4px solid #ffd400}
-.template-card[data-template='sentence-box'] .sample{background:#000c;border:1px solid #00cfff}
-.template-card[data-template='blocks'] .sample{background:#111;outline:1px dashed #ffd400}
-.template-card[data-template='subtle'] .sample{background:#121a2a;border-left:5px solid #a64dff}
-</style></head>
+main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:14px 16px;gap:12px}
+.empty{flex:1;display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line);border-radius:14px;background:var(--panel);color:var(--muted);padding:32px}
+.empty h2{margin:0 0 8px;color:var(--text);font-size:20px}
+.stage-card{display:flex;flex-direction:column;gap:8px;min-height:0}
+.stage{position:relative;background:#040807;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;max-height:46vh;min-height:200px;border:1px solid var(--line)}
+.stage.subs-mode{max-height:60vh;flex:1}
+.stage video{max-width:100%;max-height:100%;width:auto;height:auto;display:block;background:#000}
+.stage audio{width:90%;margin:24px auto}
+.cap-overlay{position:absolute;transform:translate(-50%,-50%);max-width:88%;text-align:center;pointer-events:none;font-weight:800;line-height:1.2;user-select:none;padding:4px 8px;border-radius:8px}
+.cap-handle{position:absolute;transform:translate(-50%,-50%);border:2px dashed rgba(255,255,255,.55);border-radius:10px;cursor:grab;pointer-events:auto;min-width:100px;min-height:36px;padding:6px 12px;display:flex;align-items:center;justify-content:center}
+.cap-handle:hover,.cap-handle.drag{border-color:var(--accent);background:rgba(62,224,181,.09)}
+.cap-handle.drag{cursor:grabbing}
+.cap-text{pointer-events:none;font-weight:800;line-height:1.22;white-space:pre-wrap;word-break:break-word;text-align:center}
+.cap-text .w{display:inline-block;margin:0 .12em;transition:transform .08s,color .08s}
+.cap-text .w.act{color:#ffe600;transform:scale(1.07)}
+.cap-text .w.kw{color:#ffd400}
+
+.transport{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.transport button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}
+.transport input[type=range]{flex:1;accent-color:var(--accent)}
+.transport .tm{font:12px/1 Consolas,monospace;color:var(--muted);min-width:96px;text-align:right}
+
+.workspace{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:inline-flex;background:#0c1714;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{background:transparent;border:0;color:var(--muted);padding:5px 10px;border-radius:6px;cursor:pointer;font:600 12px/1 inherit}
+.seg button.on{background:var(--hover);color:var(--accent)}
+.tabtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--accent);font:600 12px/1 inherit;cursor:pointer;padding:4px 6px}
+.link:hover{text-decoration:underline}
+.lead{padding:7px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid #1b302a;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lead b{color:var(--warn)}
+.replace-bar{display:flex;gap:6px;padding:8px 12px;background:#0e1b18;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.replace-bar input{flex:1;min-width:120px}
+.scroll{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.line{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:start;padding:7px 8px;border-radius:8px;background:#101c19;border:1px solid transparent}
+.line.now{border-color:var(--accent);background:#152c26}
+.line time{font:12px/1.6 Consolas,monospace;color:var(--muted);cursor:pointer;user-select:none}
+.line time:hover{color:var(--accent)}
+.line p{margin:0;line-height:1.55;outline:none}
+.line p.editing{background:#0b1513;border:1px solid var(--line);padding:4px 7px;border-radius:6px}
+.line .w{cursor:pointer;border-radius:4px;padding:0 2px}
+.line .w:hover{background:#214239}
+.line .w.low{background:rgba(255,214,89,.22);border-bottom:1px solid var(--warn)}
+.line .w.now{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.line input{width:100%;background:#0b1513;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+.del{background:none;border:1px solid transparent;color:var(--muted);border-radius:6px;cursor:pointer;padding:3px 7px;font-size:12px}
+.del:hover{color:var(--danger);border-color:#5a2626}
+
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+aside h2{margin:0;font-size:15px}
+aside h3{margin:8px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+aside p.desc{margin:-6px 0 4px;font-size:12px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+select,input[type=text],input[type=number]{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;width:100%}
+select:focus,input:focus{outline:none;border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);cursor:pointer}
+.check input{accent-color:var(--accent)}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tpl{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:flex;gap:7px;align-items:center;cursor:pointer;text-align:left;color:var(--text)}
+.tpl:hover{border-color:#3a7a68}
+.tpl.on{border-color:var(--accent);background:#17342c}
+.sw{display:flex;flex-shrink:0;border-radius:4px;overflow:hidden;border:1px solid #000}
+.sw i{width:9px;height:22px;display:block}
+.tpl b{font-size:12px;display:block;line-height:1.15}
+.tpl small{font-size:10px;color:var(--muted);display:block;line-height:1.15;margin-top:1px}
+.subrow{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;font-size:12px}
+.subrow span{color:var(--muted)}
+.subrow input[type=range]{width:100%;accent-color:var(--accent)}
+.subrow input[type=color]{width:42px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;padding:1px}
+.btn{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 13px/1 inherit;cursor:pointer;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.go:hover:not(:disabled){filter:brightness(1.06)}
+.btn.small{padding:6px 10px;font-size:12px;border-radius:8px}
+.actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.status{font-size:12px;color:var(--muted);min-height:18px;line-height:1.35}
+.status.err{color:var(--danger)}
+.status.ok{color:var(--accent)}
+.bar{height:5px;border-radius:99px;background:#0e1b18;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0%;background:var(--accent);transition:width .25s}
+.bar.spin i{width:40%;animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17342c;border:1px solid var(--accent);color:var(--text);padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+@media(max-width:1050px){
+  body{grid-template-columns:1fr;grid-template-rows:56px auto auto auto;height:auto;overflow:auto}
+  nav{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line)}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
 <body>
-<header><div class="brand"><div class="logo">CC</div><div><h1>Auto Caption Generator</h1><p>Convert Video/Audio to Subtitles Automatically</p></div></div><div class="header-actions"><button class="ghost" onclick="alert('Choose your language, model and caption style in the panels below.')">⚙ Settings</button><button class="ghost" onclick="alert('Upload MP4/MP3, choose options, then Generate Captions. Edit and export on the right.')">? Help</button></div></header>
+<header>
+  <div class="brand">
+    <div class="logo">MG</div>
+    <div>
+      <h1>Subtitle Studio</h1>
+      <small>Offline &amp; Online · Transcription &amp; Captions</small>
+    </div>
+  </div>
+  <div class="badges" id="badges">
+    <span class="pill" id="badgeTara">Tara: checking…</span>
+    <span class="pill" id="badgeApex">Apex: checking…</span>
+    <span class="pill" id="badgeDev">Device: …</span>
+  </div>
+</header>
+
+<nav>
+  <button class="navbtn on" id="navText" type="button">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>
+    Transcription
+  </button>
+  <button class="navbtn" id="navSubs" type="button">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15h4M13 15h4M7 11.5h10"/></svg>
+    Captions
+  </button>
+
+  <label class="drop-side" id="dropZone">
+    <strong>+ Open Video / Audio</strong>
+    Drop file or click here
+    <input type="file" id="fileInput" accept="video/*,audio/*" hidden>
+  </label>
+  <div class="filebox hidden" id="fileBox">
+    <b id="fileName"></b>
+    <span id="fileMeta"></span>
+  </div>
+</nav>
+
 <main>
-<section class="left">
-<div class="panel"><div class="panel-head">① Upload video / audio <span class="muted">MP4 · MP3</span></div><div class="panel-body">
-<label class="drop" id="drop"><div><div class="cloud">☁</div><strong>Click to upload or drag & drop</strong><span class="muted">MP4, MOV, MKV, AVI, MP3, WAV, M4A</span><div class="muted" id="filename"></div></div><input id="file" type="file" accept="audio/*,video/*" hidden></label>
-</div></div>
-<div class="panel"><div class="panel-head">② Language & AI Model</div><div class="panel-body">
-<div class="field"><label>Source language</label><select id="language"><option value="auto">Auto Detect (100+ languages)</option><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="ur">Urdu</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="ja">Japanese</option><option value="zh">Chinese</option></select></div>
-<div class="field"><label>AI Model</label><select id="model"><option value="small">Whisper Small (Balanced)</option><option value="base">Whisper Base (Fast)</option><option value="medium">Whisper Medium (Higher accuracy)</option><option value="large-v3">Whisper Large-v3 (Best accuracy · slow)</option></select></div>
-<div class="field"><label>Transcription engine</label><select id="engine"><option value="local">Local Whisper</option><option value="sarvam">Sarvam Saaras v4 · Hindi / Hinglish / Indian English</option></select><div class="muted">Sarvam needs SARVAM_API_KEY configured in server environment.</div></div><div class="field"><label>Transcription mode</label><select id="quality"><option value="fast">Fast · quickest</option><option value="balanced" selected>Balanced · recommended</option><option value="accurate">Accuracy first · slower</option></select></div>
-<div class="field"><label>Custom names / vocabulary (optional)</label><input id="vocabulary" type="text" maxlength="800" placeholder="e.g. Mahesh, Khalilabad, Moro Toons"></div>
-<div class="field"><label>Subtitle language / output</label><select id="output"><option value="original">Same as speech (original script)</option><option value="hindi">Hindi translation (Devanagari)</option><option value="hinglish">Hinglish (Roman Hindi)</option><option value="english">English</option></select></div>
-<label class="check"><input type="checkbox" id="punct" checked> Auto punctuation (Whisper)</label>
-<div class="field caption-mode"><label>Caption animation / timing</label><select id="captionMode"><option value="sentence">Sentence-wise captions</option><option value="word">Word by word (one word)</option><option value="karaoke">Karaoke (highlight active word)</option></select></div><label class="check"><input type="checkbox" id="words" checked> Word timestamps</label>
-<div class="muted">Speaker separation is not enabled in this starter version.</div>
-</div></div>
-<div class="panel"><div class="panel-head">③ Generate captions</div><div class="panel-body"><button class="btn primary" id="generate" style="width:100%;padding:14px" disabled>▶ Generate Captions</button><div class="progress"><i id="bar"></i></div><div class="status" id="status">Choose a media file to begin.</div></div></div>
-</section>
-<section class="center">
-<div class="panel"><div class="panel-head">⑤ Video preview <span><span class="muted" id="duration">No media loaded</span> <button class="iconbtn" id="previewBtn" type="button">⛶ Preview</button></span></div><div class="preview-wrap">
-<div class="preview-empty" id="empty">▶<br>Upload a video to preview it here<br><span class="muted">Audio files can also be transcribed</span></div><div class="video-stage" id="videoStage" hidden><video id="video" controls></video><div class="live-caption" id="liveCaption"><span id="caption">Your captions will appear here</span></div></div><div class="preview-hint">Drag the caption directly on the video to position it. One adjustment applies to every caption.</div>
-<div class="player-controls"><span id="current">00:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="total">00:00</span></div>
-</div></div>
-<div class="panel"><div class="panel-head">⑦ Caption Templates <span class="muted">20 styles</span></div><div class="panel-body"><div class="template-grid" id="templateGrid"></div><div class="field" style="margin-top:15px"><label>Font size <span id="fontval">24</span> px</label><input id="fontsize" type="range" min="16" max="64" value="24" style="width:100%"></div><div class="field"><label>Text color</label><input id="color" type="color" value="#ffffff"></div><div class="field"><label>Font family (export)</label><select id="fontname"><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Georgia</option><option>Impact</option></select></div><button class="btn" id="resetPosition">↺ Reset caption position</button></div></div>
-</section>
-<section class="right">
-<div class="panel"><div class="panel-head">⑥ Editable transcript <span class="muted" id="count">0 lines</span></div><div class="panel-body">
-<div class="transcript-tools"><input id="search" type="text" placeholder="⌕ Search transcript..."><button class="iconbtn" id="copy">Copy</button></div>
-<div class="segments" id="segments"><div class="muted">Your generated transcript will appear here. Each caption can be edited.</div></div>
-</div></div>
-<div class="panel"><div class="panel-head">⑧ Export captions</div><div class="panel-body">
-<div class="field"><label>Format</label><select id="format"><option value="srt">SRT (.srt)</option><option value="vtt">VTT (.vtt)</option><option value="txt">TXT (.txt)</option></select></div>
-<label class="check"><input type="checkbox" id="timestamps" checked> Include timestamps (TXT)</label>
-<div class="export-grid"><button class="btn green" id="export">↓ Export captions</button><button class="btn" id="exportmp4">↓ Download MP4</button></div>
-<div class="status" id="mp4status">Export MP4 with captions permanently burned into the video.</div>
-</div></div>
-</section>
-</main><div id="previewModal" class="preview-modal" hidden><div class="preview-modal-head"><b>Caption Preview</b><button class="iconbtn" id="closePreview" type="button">✕ Close</button></div><div id="previewModalStage"></div></div><footer>Subtitle Studio · Whisper-powered transcription · Local server processing · Edit before export</footer>
+  <div class="empty" id="emptyState">
+    <div>
+      <h2>Drop a video or audio file</h2>
+      <p>Hindi, Hinglish (Roman), and English — powered by MG TOOLS's Tara &amp; Hinglish-Apex engine.</p>
+      <button class="btn go" id="emptyOpen" type="button">Choose File</button>
+    </div>
+  </div>
+
+  <div class="stage-card hidden" id="stageCard">
+    <div class="stage" id="stage">
+      <video id="video" playsinline></video>
+      <audio id="audio" class="hidden"></audio>
+      <div class="cap-handle hidden" id="capHandle">
+        <div class="cap-text" id="capText"></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="playBtn" type="button">▶</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0">
+      <span class="tm" id="timeLbl">0:00 / 0:00</span>
+    </div>
+  </div>
+
+  <div class="workspace hidden" id="textWorkspace">
+    <div class="tabbar">
+      <div class="seg" id="scriptTabs">
+        <button class="on" data-tab="text" type="button">Text</button>
+        <button data-tab="yt" type="button">YouTube 16:9</button>
+        <button data-tab="reel" type="button">Reel 9:16</button>
+      </div>
+      <div class="tabtools">
+        <button class="link" id="editBtn" type="button">Edit Text</button>
+        <button class="link" id="copyBtn" type="button">Copy All</button>
+        <button class="btn small go" id="toSubsBtn" type="button">Style in Captions →</button>
+      </div>
+    </div>
+    <div class="lead" id="textLead">Press Transcribe to generate word-timed text.</div>
+    <div class="replace-bar hidden" id="replaceBar">
+      <input type="text" id="findInp" placeholder="Find wrong word…">
+      <input type="text" id="repInp" placeholder="Replace with…">
+      <button class="btn small go" id="repAllBtn" type="button">Replace All</button>
+      <button class="link" id="clearMarksBtn" type="button">Clear yellow</button>
+    </div>
+    <div class="scroll" id="scriptList"></div>
+  </div>
+
+  <div class="workspace hidden" id="subsWorkspace">
+    <div class="tabbar">
+      <span style="font-size:12px;color:var(--muted)" id="capCount">Caption list (drag text on video to move)</span>
+      <div class="tabtools">
+        <button class="link" id="regroupBtn" type="button">Rebuild Groups</button>
+      </div>
+    </div>
+    <div class="scroll" id="capList"></div>
+  </div>
+</main>
+
+<aside>
+  <div id="textPanel">
+    <h2>Speech to Text</h2>
+    <p class="desc">Turns speech into editable text with word timestamps &amp; unsure-word highlights.</p>
+
+    <div class="field" style="margin-top:10px">
+      <label>Language</label>
+      <select id="langSel">
+        <option value="auto">Auto Detect (Hindi / English)</option>
+        <option value="hi">Hindi + English (Devanagari mixed)</option>
+        <option value="hinglish">Hinglish (Roman letters — best for reels)</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <div class="field">
+        <label>Quality</label>
+        <select id="qualitySel">
+          <option value="accurate" selected>Accurate (beam 5)</option>
+          <option value="balanced">Balanced (beam 3)</option>
+          <option value="fast">Fast (beam 2)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Model</label>
+        <select id="modelSel">
+          <option value="auto" selected>Auto (Tara/Apex)</option>
+          <option value="hinglish-apex">Hinglish-Apex</option>
+          <option value="tara">Tara (large-v3)</option>
+          <option value="large-v3-turbo">large-v3-turbo</option>
+          <option value="medium">medium</option>
+          <option value="small">small</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:10px">
+      <label>Engine</label>
+      <select id="engineSel">
+        <option value="local" selected>Local / Server Whisper (Free)</option>
+        <option value="sarvam">Sarvam Saaras v4 (API key required)</option>
+      </select>
+    </div>
+
+    <div class="field" style="margin-top:10px">
+      <label>Custom Names / Words (optional)</label>
+      <input type="text" id="vocabInp" placeholder="e.g. Mahesh Goud, Khalilabad">
+    </div>
+
+    <label class="check" style="margin-top:10px">
+      <input type="checkbox" id="punctChk" checked> Auto punctuation
+    </label>
+
+    <h3>Export Format</h3>
+    <div class="row">
+      <select id="subFmtSel">
+        <option value="srt">SRT (.srt)</option>
+        <option value="vtt">VTT (.vtt)</option>
+        <option value="txt">TXT (.txt)</option>
+      </select>
+      <button class="btn" id="dlSubBtn" type="button" disabled>↓ Save File</button>
+    </div>
+    <label class="check" style="margin-top:6px">
+      <input type="checkbox" id="txtTsChk"> Include timestamps (TXT)
+    </label>
+  </div>
+
+  <div id="subsPanel" class="hidden">
+    <h2>Auto Captions</h2>
+    <p class="desc">Pick a design, drag captions on the video, edit any word, then export MP4 or SRT.</p>
+
+    <h3>Design</h3>
+    <div class="tpls" id="tplGrid"></div>
+
+    <h3>Controls</h3>
+    <div class="subrow" style="margin-top:4px">
+      <span>Size</span>
+      <input type="range" id="sizeRange" min="18" max="68" value="30">
+      <output id="sizeOut">30px</output>
+    </div>
+    <div class="subrow" style="margin-top:8px">
+      <span>Per line</span>
+      <select id="wplSel">
+        <option value="0">Auto (template best)</option>
+        <option value="1">1 word</option>
+        <option value="2">2 words</option>
+        <option value="3">3 words</option>
+        <option value="4">4 words</option>
+        <option value="5">5 words</option>
+        <option value="6">6 words</option>
+        <option value="8">8 words</option>
+      </select>
+      <span></span>
+    </div>
+    <div class="subrow" style="margin-top:8px">
+      <span>Mode</span>
+      <select id="modeSel">
+        <option value="auto">Template default</option>
+        <option value="sentence">Sentence group</option>
+        <option value="word">One word pop</option>
+        <option value="karaoke">Karaoke sweep</option>
+      </select>
+      <span></span>
+    </div>
+    <div class="subrow" style="margin-top:8px">
+      <span>Colors</span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <label style="font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center">Text <input type="color" id="textColor" value="#ffffff"></label>
+        <label style="font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center">Accent <input type="color" id="accentColor" value="#ffe600"></label>
+      </div>
+      <span></span>
+    </div>
+    <div style="margin-top:8px">
+      <div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr)" id="posPresets">
+        <button data-y="18" type="button">Top</button>
+        <button data-y="50" type="button">Middle</button>
+        <button data-y="74" type="button">Lower</button>
+        <button data-y="86" class="on" type="button">Bottom</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <div class="bar hidden" id="progBar"><i></i></div>
+    <div class="status" id="statusLbl">Open a video or audio file to begin.</div>
+    <button class="btn go" id="mainBtn" type="button" disabled>Transcribe</button>
+    <button class="btn hidden" id="exportMp4Btn" type="button">↓ Save Video with Captions (MP4)</button>
+    <button class="btn hidden" id="exportSrtBtn" type="button">↓ Save SRT File</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-let file=null,videoUrl=null,rows=[],template='simple',captionMode='sentence',pos={x:50,y:86},dragging=false;
-const templates=[
- ['simple','Simple (Clean)'],['word-highlight','Word by Word (Highlight)'],['karaoke','Word by Word (Karaoke)'],['bold','Bold Text Style'],
- ['rounded','Rounded Box'],['bar','Background Bar'],['dual','Dual Line (Stylish)'],['gradient','Gradient Style'],
- ['outline','Outline Text'],['sentence-box','Background Box (Sentence)'],['brush','Brush Style'],['pop3d','3D / Pop Style'],
- ['minimal','Minimal Modern'],['keyword','Highlight Keywords'],['bounce','Bouncing Word (Animated)'],['emoji','Emoji / Icon Style'],
- ['glass','Glass / Neon Style'],['typewriter','Typewriter Style'],['subtle','Subtle Background'],['blocks','Block Words (Each in Box)']
-];
-const fmt=s=>{s=Math.max(0,s||0);let h=Math.floor(s/3600),m=Math.floor(s%3600/60),v=Math.floor(s%60);return h?String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(v).padStart(2,'0'):[m,v].map(x=>String(x).padStart(2,'0')).join(':')};
-const srtTime=s=>{let ms=Math.round(s*1000),h=Math.floor(ms/3600000);ms%=3600000;let m=Math.floor(ms/60000);ms%=60000;let sec=Math.floor(ms/1000);ms%=1000;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0')};
-function setFile(f){
- if(!f)return;file=f;$('filename').textContent=f.name;$('generate').disabled=false;
- if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(f);
- rows=[];$('segments').innerHTML='<div class="muted">Generate captions to see the transcript.</div>';
- if(f.type.startsWith('video/')){
-  $('video').src=videoUrl;$('videoStage').hidden=false;$('video').hidden=false;$('empty').hidden=true;
-  $('video').onloadedmetadata=()=>{
-   const v=$('video'),w=v.videoWidth||16,h=v.videoHeight||9,ratio=w/h;
-   $('videoStage').style.aspectRatio=w+'/'+h;
-   $('videoStage').classList.toggle('portrait',ratio<0.85);
-   $('videoStage').classList.toggle('square',ratio>=0.85&&ratio<=1.15);
-   $('duration').textContent=fmt(v.duration)+' · '+(ratio<0.85?'Portrait / Shorts':ratio>1.15?'Landscape':'Square')+' · '+w+'×'+h;
-   $('total').textContent=fmt(v.duration);$('seek').max=v.duration||100;
-   pos={x:50,y:ratio<0.85?82:86};applyTemplate();syncCaption();
-  };
- }else{
-  $('videoStage').hidden=true;$('video').hidden=true;$('empty').hidden=false;
-  $('empty').innerHTML='🎵<br>Audio loaded: '+f.name+'<br><span class="muted">Ready to transcribe</span>';
-  $('duration').textContent='Audio loaded';
- }
-}
-$('drop').onclick=()=>$('file').click();$('file').onchange=e=>setFile(e.target.files[0]);$('drop').ondragover=e=>{e.preventDefault();$('drop').style.borderColor='#35d6ef'};$('drop').ondrop=e=>{e.preventDefault();setFile(e.dataTransfer.files[0])};
-$('generate').onclick=async()=>{
- if(!file){$('status').textContent='Please upload an audio or video file first.';return}
- const button=$('generate');
- let fd=new FormData();
- fd.append('file',file);fd.append('language',$('language').value);
- fd.append('output',$('output').value);fd.append('model_size',$('model').value);
- fd.append('punctuation',$('punct').checked?'true':'false');fd.append('engine',$('engine').value);
- fd.append('quality_mode',$('quality').value);fd.append('vocabulary',$('vocabulary').value);
- fd.append('word_timestamps',$('words').checked?'true':'false');
- button.disabled=true;button.textContent='⏳ Generating…';
- $('status').textContent='Uploading media and starting transcription…';
- $('segments').textContent='Transcription is running…';$('count').textContent='Processing';
- $('bar').classList.add('indeterminate');$('bar').style.width='35%';
- const started=Date.now();
- const ticker=setInterval(()=>$('status').textContent='Transcribing… '+Math.floor((Date.now()-started)/1000)+'s elapsed. Please keep this tab open.',1000);
- try{
-  const res=await fetch('/api/transcribe',{method:'POST',body:fd});
-  const raw=await res.text();
-  let data;
-  try{data=JSON.parse(raw)}catch(_){throw new Error('Server returned an unreadable response (HTTP '+res.status+'). '+raw.slice(0,180))}
-  if(!res.ok)throw new Error(data.detail||data.message||('Server error HTTP '+res.status));
-  if(!Array.isArray(data.segments))throw new Error('Server response did not contain a captions list. Please retry.');
-  if(data.segments.length===0)throw new Error('No speech/captions were detected. Check the audio and source language, then retry.');
-  rows=data.segments.filter(r=>r&&typeof r.text==='string'&&r.text.trim());
-  if(!rows.length)throw new Error('The transcription returned empty caption text. Please retry with another model or source language.');
-  $('bar').style.width='100%';
-  $('status').textContent='Success · '+(data.language||'language unknown')+' · '+rows.length+' captions';
-  render();$('liveCaption').hidden=false;syncCaption();
- }catch(e){
-  rows=[];$('count').textContent='0 lines';
-  $('segments').textContent='Could not generate captions: '+(e.message||String(e));
-  $('status').textContent='Caption error: '+(e.message||String(e));
-  $('bar').style.width='0%';
- }finally{
-  clearInterval(ticker);$('bar').classList.remove('indeterminate');
-  button.disabled=false;button.textContent='▶ Generate Captions';
- }
+const $ = id => document.getElementById(id);
+const S = {
+  sec: 'text', tab: 'text', editing: false,
+  file: null, url: null, isVideo: false, duration: 0,
+  rawSegments: [], segments: [], yt: [], reel: [],
+  templates: [], tpl: 'spotlight',
+  pos: { x: 50, y: 82 }, size: 30, wpl: 0, mode: 'auto',
+  textColor: '#ffffff', accentColor: '#ffe600',
+  busy: false,
 };
-function render(){let q=$('search').value.toLowerCase();$('count').textContent=rows.length+' lines';$('segments').innerHTML='';rows.forEach(r=>{if(q&&!r.text.toLowerCase().includes(q))return;let d=document.createElement('div');d.className='segment';d.innerHTML='<span class="time">'+fmt(r.start)+'</span><textarea aria-label="Edit subtitle"></textarea><button class="iconbtn" title="Jump to time">✎</button>';let ta=d.querySelector('textarea');ta.value=r.text;ta.placeholder='Edit caption text here…';ta.title='Manual edit: changes are used in the live preview and MP4 export';ta.oninput=()=>{r.text=ta.value;syncCaption()};d.querySelector('button').onclick=()=>{if(!$('video').hidden){$('video').currentTime=r.start;$('video').play()}};d.onclick=()=>{document.querySelectorAll('.segment').forEach(x=>x.classList.remove('active'));d.classList.add('active')};$('segments').appendChild(d)});syncCaption()}
-function activeSegment(t){
- if(!rows.length)return null;
- const exact=rows.find(x=>t>=x.start&&t<=x.end);if(exact)return exact;
- return rows.reduce((best,row)=>Math.abs((row.start+row.end)/2-t)<Math.abs((best.start+best.end)/2-t)?row:best,rows[0]);
+
+let toastTimer;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
 }
-function fitCaption(){
- const stage=$('videoStage'),wrap=$('liveCaption');if(!stage||stage.hidden)return;
- const rect=stage.getBoundingClientRect(),box=wrap.getBoundingClientRect();if(!rect.width||!rect.height)return;
- const halfX=box.width/2/rect.width*100,halfY=box.height/2/rect.height*100;
- wrap.style.left=Math.max(halfX+2,Math.min(100-halfX-2,pos.x))+'%';
- wrap.style.top=Math.max(halfY+2,Math.min(100-halfY-2,pos.y))+'%';
+function fmt(s){
+  s = Math.max(0, s || 0);
+  const h = Math.floor(s/3600), m = Math.floor(s/60)%60, x = String(Math.floor(s%60)).padStart(2,'0');
+  return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`;
 }
-function syncCaption(){
- let t=$('video').hidden?0:$('video').currentTime,r=activeSegment(t),c=$('caption');
- c.replaceChildren();$('liveCaption').hidden=false;
- if(!r){c.textContent='Your captions will appear here';$('current').textContent=fmt(t);return}
- const words=(r.words||[]).filter(w=>w.text);
- if(captionMode==='sentence'||!words.length){c.textContent=r.text}
- else if(captionMode==='word'){let w=words.find(x=>t>=x.start&&t<=x.end)||words[0];c.textContent=w.text}
- else {words.forEach(w=>{let s=document.createElement('span');s.className='word'+(t>=w.start&&t<=w.end?' active-word':'');s.textContent=w.text+' ';c.appendChild(s)})}
- if(['word-highlight','keyword','bounce','blocks','karaoke'].includes(template)&&words.length){c.replaceChildren();words.forEach(w=>{let s=document.createElement('span');s.className='word'+(t>=w.start&&t<=w.end?' active-word':'');s.textContent=w.text+' ';c.appendChild(s)})}
- $('current').textContent=fmt(t);requestAnimationFrame(fitCaption);
+function mediaEl(){ return S.isVideo ? $('video') : $('audio'); }
+function setStatus(msg, cls=''){ const el = $('statusLbl'); el.textContent = msg; el.className = 'status ' + cls; }
+function setBusy(on){ S.busy = on; $('progBar').classList.toggle('hidden', !on); $('progBar').classList.toggle('spin', on); $('mainBtn').disabled = on || !S.file; $('exportMp4Btn').disabled = on || !S.segments.length || !S.isVideo; }
+
+async function loadStatus(){
+  try{
+    const r = await fetch('/api/status');
+    const j = await r.json();
+    const m = j.models || {};
+    const bt = $('badgeTara'), ba = $('badgeApex'), bd = $('badgeDev');
+    bt.textContent = m.tara_local ? 'Tara ✓ Offline' : (m.tara_path ? 'Tara: Online' : 'Tara: Fallback');
+    bt.className = 'pill' + (m.tara_local || m.tara_path ? ' ok' : '');
+    ba.textContent = m.apex_local ? 'Apex ✓ Offline' : (m.apex_path ? 'Apex: Online' : 'Apex: Fallback');
+    ba.className = 'pill' + (m.apex_local || m.apex_path ? ' ok' : '');
+    bd.textContent = m.gpu_available ? 'GPU Ready' : 'CPU Mode';
+    bd.className = 'pill' + (m.gpu_available ? ' ok' : '');
+    S.templates = j.templates || [];
+    renderTemplates();
+  }catch{}
 }
-function applyTemplate(){
- let c=$('caption'),wrap=$('liveCaption');wrap.className='live-caption tpl-'+template;
- wrap.style.fontSize=$('fontsize').value+'px';wrap.style.color=$('color').value;
- wrap.style.left=pos.x+'%';wrap.style.top=pos.y+'%';wrap.style.bottom='auto';
- wrap.style.transform='translate(-50%,-50%)';wrap.style.width='min(86%,720px)';
- wrap.style.maxWidth='86%';c.style.color='inherit';requestAnimationFrame(fitCaption);
-}
+
 function renderTemplates(){
- let host=$('templateGrid');host.innerHTML='';
- templates.forEach(([id,name],i)=>{let card=document.createElement('button');card.className='template-card'+(template===id?' active':'');card.dataset.template=id;
- let title=document.createElement('strong');title.textContent=(i+1)+'  '+name;
- let sample=document.createElement('span');sample.className='sample tpl-'+id;sample.innerHTML='<span class="sample-line">तो आज मैं आपको बताने वाला हूँ</span><span class="sample-line sample-en">How to start <b>YouTube</b> in 2026</span>'; 
- card.append(title,sample);card.onclick=()=>{template=id;document.querySelectorAll('.template-card').forEach(x=>x.classList.toggle('active',x.dataset.template===id));applyTemplate()};host.appendChild(card)});
+  const host = $('tplGrid');
+  host.replaceChildren(...S.templates.map(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tpl' + (t.id === S.tpl ? ' on' : '');
+    b.title = t.desc;
+    const sw = document.createElement('span'); sw.className = 'sw';
+    (t.swatch || ['#111','#fff','#ffe600']).forEach(c => {
+      const i = document.createElement('i'); i.style.background = c; sw.appendChild(i);
+    });
+    const tx = document.createElement('span');
+    tx.innerHTML = `<b>${t.name}</b><small>${t.desc}</small>`;
+    b.append(sw, tx);
+    b.onclick = () => {
+      S.tpl = t.id;
+      if (t.accent) { S.accentColor = t.accent; $('accentColor').value = t.accent; }
+      renderTemplates();
+      updateOverlay();
+      if (S.rawSegments.length && S.wpl === 0) regroupFor(t.default_words || 4);
+    };
+    return b;
+  }));
 }
-$('video').ontimeupdate=()=>{let v=$('video');$('seek').value=v.currentTime;$('current').textContent=fmt(v.currentTime);syncCaption()};
-$('video').onseeked=syncCaption;
-$('seek').oninput=()=>{if(!$('video').hidden){$('video').currentTime=Number($('seek').value);syncCaption()}};
-$('seek').onchange=syncCaption;window.addEventListener('resize',()=>requestAnimationFrame(fitCaption));
-$('search').oninput=render;$('copy').onclick=async()=>{await navigator.clipboard.writeText(rows.map(r=>r.text).join('\n'));$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1200)};
-$('captionMode').onchange=()=>{captionMode=$('captionMode').value;syncCaption()};
-$('fontsize').oninput=()=>{$('fontval').textContent=$('fontsize').value;applyTemplate()};$('color').oninput=applyTemplate;
-$('liveCaption').addEventListener('pointerdown',e=>{dragging=true;$('liveCaption').setPointerCapture(e.pointerId);e.preventDefault()});
-$('liveCaption').addEventListener('pointermove',e=>{if(!dragging)return;let rect=$('videoStage').getBoundingClientRect();pos.x=Math.max(5,Math.min(95,(e.clientX-rect.left)/rect.width*100));pos.y=Math.max(5,Math.min(95,(e.clientY-rect.top)/rect.height*100));applyTemplate()});
-$('liveCaption').addEventListener('pointerup',()=>{dragging=false});$('liveCaption').addEventListener('pointercancel',()=>{dragging=false});
-$('resetPosition').onclick=()=>{pos={x:50,y:86};applyTemplate()};
-$('export').onclick=()=>{if(!rows.length){$('status').textContent='Generate captions first.';return}let f=$('format').value,content='';if(f==='srt')content=rows.map((r,i)=>(i+1)+'\n'+srtTime(r.start)+' --> '+srtTime(r.end)+'\n'+r.text).join('\n\n');else if(f==='vtt')content='WEBVTT\n\n'+rows.map(r=>srtTime(r.start).replace(',','.')+' --> '+srtTime(r.end).replace(',','.')+'\n'+r.text).join('\n\n');else content=rows.map(r=>($('timestamps').checked?'['+fmt(r.start)+'] ':'')+r.text).join('\n');let blob=new Blob([content],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='captions.'+f;a.click();URL.revokeObjectURL(a.href)};
-$('exportmp4').onclick=async()=>{if(!file||!file.type.startsWith('video/')){$('mp4status').textContent='Upload a video first.';return}if(!rows.length){$('mp4status').textContent='Generate captions first.';return}let b=$('exportmp4');b.disabled=true;$('mp4status').textContent='Rendering maximum-quality MP4…';try{let fd=new FormData();fd.append('file',file);fd.append('captions',JSON.stringify(rows));fd.append('template',template);fd.append('caption_mode',captionMode);fd.append('font_size',$('fontsize').value);fd.append('position_x',pos.x);fd.append('position_y',pos.y);fd.append('text_color',$('color').value);fd.append('font_name',$('fontname').value);fd.append('preview_height',$('videoStage').clientHeight||360);let res=await fetch('/api/export/mp4',{method:'POST',body:fd});if(!res.ok){let e=await res.json().catch(()=>({}));throw new Error(e.detail||'Export failed')}let blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SubtitleStudio-captioned.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('mp4status').textContent='MP4 export complete. Download started.'}catch(e){$('mp4status').textContent='Export error: '+e.message}finally{b.disabled=false}};
-const previewHome=$('videoStage').parentElement;
-$('previewBtn').onclick=()=>{if($('videoStage').hidden)return;$('previewModalStage').appendChild($('videoStage'));$('previewModal').hidden=false;requestAnimationFrame(()=>{fitCaption();syncCaption()})};
-$('closePreview').onclick=()=>{previewHome.insertBefore($('videoStage'),previewHome.querySelector('.preview-hint'));$('previewModal').hidden=true;requestAnimationFrame(()=>{fitCaption();syncCaption()})};
-renderTemplates();applyTemplate();
-</script></body></html>
+
+function switchSec(sec){
+  S.sec = sec;
+  $('navText').classList.toggle('on', sec === 'text');
+  $('navSubs').classList.toggle('on', sec === 'subs');
+  $('textPanel').classList.toggle('hidden', sec !== 'text');
+  $('subsPanel').classList.toggle('hidden', sec !== 'subs');
+  if (S.file){
+    $('textWorkspace').classList.toggle('hidden', sec !== 'text');
+    $('subsWorkspace').classList.toggle('hidden', sec !== 'subs');
+    $('stage').classList.toggle('subs-mode', sec === 'subs');
+  }
+  updateButtons();
+  updateOverlay();
+  if (sec === 'subs') renderCapList();
+  else renderScript();
+}
+
+function updateButtons(){
+  const hasFile = !!S.file, hasSegs = S.segments.length > 0;
+  $('mainBtn').disabled = S.busy || !hasFile;
+  $('mainBtn').textContent = S.sec === 'text' ? 'Transcribe' : (hasSegs ? 'Re-Transcribe' : 'Make Captions');
+  $('dlSubBtn').disabled = !hasSegs;
+  $('exportMp4Btn').classList.toggle('hidden', S.sec !== 'subs' || !hasSegs || !S.isVideo);
+  $('exportSrtBtn').classList.toggle('hidden', S.sec !== 'subs' || !hasSegs);
+}
+
+function setFile(f){
+  if (!f) return;
+  if (S.url) URL.revokeObjectURL(S.url);
+  S.file = f; S.url = URL.createObjectURL(f);
+  S.isVideo = f.type.startsWith('video/') || /\.(mp4|mov|mkv|avi|webm|m4v)$/i.test(f.name);
+  S.rawSegments = []; S.segments = []; S.yt = []; S.reel = [];
+  $('fileBox').classList.remove('hidden');
+  $('fileName').textContent = f.name;
+  $('fileMeta').textContent = `${(f.size/1e6).toFixed(1)} MB · ${S.isVideo ? 'Video' : 'Audio'}`;
+  $('emptyState').classList.add('hidden');
+  $('stageCard').classList.remove('hidden');
+  $('video').classList.toggle('hidden', !S.isVideo);
+  $('audio').classList.toggle('hidden', S.isVideo);
+  const m = mediaEl();
+  m.src = S.url;
+  m.onloadedmetadata = () => {
+    S.duration = m.duration || 0;
+    if (S.isVideo){
+      const ratio = (m.videoWidth || 16) / (m.videoHeight || 9);
+      S.pos = { x: 50, y: ratio < 0.85 ? 72 : 84 };
+      $('fileMeta').textContent = `${m.videoWidth}×${m.videoHeight} · ${fmt(S.duration)}`;
+    } else {
+      $('fileMeta').textContent = `${fmt(S.duration)} · Audio`;
+    }
+    $('timeLbl').textContent = `0:00 / ${fmt(S.duration)}`;
+  };
+  switchSec(S.sec);
+  setStatus('Ready. Choose language & press Transcribe.');
+}
+
+async function runTranscribe(){
+  if (!S.file || S.busy) return;
+  setBusy(true);
+  const lang = $('langSel').value;
+  const output = lang === 'hinglish' ? 'hinglish' : (lang === 'en' ? 'english' : (lang === 'hi' ? 'original' : 'original'));
+  const tplObj = S.templates.find(t => t.id === S.tpl);
+  const maxW = S.wpl > 0 ? S.wpl : (tplObj?.default_words || 5);
+  const fd = new FormData();
+  fd.append('file', S.file);
+  fd.append('language', lang === 'hinglish' ? 'hi' : lang);
+  fd.append('output', output);
+  fd.append('model_size', $('modelSel').value);
+  fd.append('quality_mode', $('qualitySel').value);
+  fd.append('engine', $('engineSel').value);
+  fd.append('vocabulary', $('vocabInp').value);
+  fd.append('punctuation', $('punctChk').checked ? 'true' : 'false');
+  fd.append('word_timestamps', 'true');
+  fd.append('max_words', String(maxW));
+  const t0 = Date.now();
+  setStatus('Transcribing… (first run may load the model into memory)');
+  const tick = setInterval(() => setStatus(`Transcribing… ${Math.floor((Date.now()-t0)/1000)}s elapsed`), 1000);
+  try{
+    const r = await fetch('/api/transcribe', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.detail || 'Transcription failed');
+    S.rawSegments = j.raw_segments || j.segments || [];
+    S.segments = j.segments || [];
+    S.yt = []; S.reel = [];
+    setStatus(`Done in ${Math.round((Date.now()-t0)/1000)}s · Model: ${j.model_used || 'whisper'} · ${j.language}`, 'ok');
+    toast(`Transcript ready (${S.segments.length} captions)`);
+    renderScript();
+    renderCapList();
+    updateButtons();
+    updateOverlay();
+  }catch(e){
+    setStatus(e.message, 'err');
+    toast('Error: ' + e.message);
+  }finally{
+    clearInterval(tick);
+    setBusy(false);
+    updateButtons();
+  }
+}
+
+async function regroupFor(wordsPerLine, maxChars=42){
+  const fd = new FormData();
+  fd.append('captions', JSON.stringify(S.rawSegments));
+  fd.append('max_words', String(wordsPerLine));
+  fd.append('max_chars', String(maxChars));
+  const r = await fetch('/api/captions/regroup', { method: 'POST', body: fd });
+  if (!r.ok) return;
+  const j = await r.json();
+  S.segments = j.segments || S.segments;
+  renderCapList();
+  updateOverlay();
+}
+
+async function ensureTabGroups(tab){
+  if (tab === 'text' || !S.rawSegments.length) return;
+  if (tab === 'yt' && S.yt.length) return;
+  if (tab === 'reel' && S.reel.length) return;
+  const fd = new FormData();
+  fd.append('captions', JSON.stringify(S.rawSegments));
+  fd.append('max_words', tab === 'yt' ? '8' : '3');
+  fd.append('max_chars', tab === 'yt' ? '42' : '20');
+  const r = await fetch('/api/captions/regroup', { method: 'POST', body: fd });
+  if (!r.ok) return;
+  const j = await r.json();
+  if (tab === 'yt') S.yt = j.segments || [];
+  else S.reel = j.segments || [];
+}
+
+function activeList(){
+  return S.tab === 'yt' ? S.yt : (S.tab === 'reel' ? S.reel : S.rawSegments);
+}
+
+async function renderScript(){
+  const host = $('scriptList');
+  if (!S.rawSegments.length){
+    $('textLead').textContent = 'Press Transcribe to generate word-timed text.';
+    host.replaceChildren();
+    return;
+  }
+  await ensureTabGroups(S.tab);
+  const list = activeList();
+  const low = S.rawSegments.reduce((n, g) => n + (g.words || []).filter(w => (w.p ?? 1) < 0.6).length, 0);
+  $('textLead').innerHTML = `<span>${list.length} lines</span>` + (low ? `<b>${low} unsure word${low>1?'s':''} marked yellow</b>` : '<span>All words high confidence</span>');
+  $('replaceBar').classList.toggle('hidden', !S.editing || S.tab !== 'text');
+  host.replaceChildren(...list.map((g, gi) => {
+    const row = document.createElement('div'); row.className = 'line';
+    const tm = document.createElement('time'); tm.textContent = fmt(g.start);
+    tm.onclick = () => { const m = mediaEl(); m.currentTime = g.start; m.play().catch(()=>{}); };
+    const p = document.createElement('p');
+    if (S.editing){
+      p.className = 'editing'; p.contentEditable = 'true'; p.textContent = g.text;
+      p.onblur = () => { g.text = p.textContent.replace(/\s+/g,' ').trim(); syncEditedLine(g); };
+    } else if ((g.words || []).length){
+      g.words.forEach(w => {
+        const sp = document.createElement('span');
+        sp.className = 'w' + ((w.p ?? 1) < 0.6 ? ' low' : '');
+        sp.textContent = w.text;
+        sp.dataset.s = w.start; sp.dataset.e = w.end;
+        sp.onclick = () => { const m = mediaEl(); m.currentTime = w.start; m.play().catch(()=>{}); };
+        p.append(sp, ' ');
+      });
+    } else {
+      p.textContent = g.text;
+    }
+    row.append(tm, p);
+    return row;
+  }));
+}
+
+function syncEditedLine(g){
+  const parts = g.text.split(/\s+/).filter(Boolean);
+  if (!parts.length) return;
+  const dur = Math.max(0.1, g.end - g.start);
+  g.words = parts.map((tok, i) => ({
+    text: tok,
+    start: +(g.start + dur * i / parts.length).toFixed(3),
+    end: +(g.start + dur * (i + 1) / parts.length).toFixed(3),
+    p: 1,
+  }));
+  S.yt = []; S.reel = [];
+}
+
+function renderCapList(){
+  const host = $('capList');
+  $('capCount').textContent = S.segments.length ? `${S.segments.length} captions · drag text on video to move` : 'No captions yet — press Make Captions';
+  host.replaceChildren(...S.segments.map((g, i) => {
+    const row = document.createElement('div'); row.className = 'line'; row.dataset.i = i;
+    const tm = document.createElement('time'); tm.textContent = fmt(g.start);
+    tm.onclick = () => { const m = mediaEl(); m.currentTime = g.start; };
+    const inp = document.createElement('input'); inp.value = g.text;
+    inp.onchange = () => { g.text = inp.value.trim(); syncEditedLine(g); updateOverlay(); };
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕';
+    del.onclick = () => { S.segments.splice(i, 1); renderCapList(); updateOverlay(); };
+    row.append(tm, inp, del);
+    return row;
+  }));
+}
+
+function updateOverlay(){
+  const h = $('capHandle'), tx = $('capText');
+  if (S.sec !== 'subs' || !S.isVideo || !S.segments.length){ h.classList.add('hidden'); return; }
+  h.classList.remove('hidden');
+  h.style.left = S.pos.x + '%'; h.style.top = S.pos.y + '%';
+  const t = mediaEl().currentTime || 0;
+  let active = S.segments.find(g => t >= g.start && t <= g.end) || S.segments[0];
+  const tpl = S.tpl;
+  const spec = S.templates.find(x => x.id === tpl) || {};
+  const isBox = ['blackbox','wordbox','rounded','sentence-box'].includes(tpl);
+  const isUpper = ['spotlight','lime','karaoke','wordbox','punch','bounce','neon'].includes(tpl);
+  const fill = tpl === 'bold' ? '#FFE600' : S.textColor;
+  tx.style.fontSize = S.size + 'px';
+  tx.style.color = fill;
+  tx.style.background = isBox ? 'rgba(0,0,0,0.72)' : 'transparent';
+  tx.style.padding = isBox ? '6px 14px' : '0';
+  tx.style.borderRadius = isBox ? '8px' : '0';
+  tx.style.textShadow = tpl === 'neon' ? '0 0 10px #ff3dcb, 0 0 22px #ff3dcb' : (isBox ? 'none' : '0 2px 6px #000, 0 0 3px #000');
+
+  const words = active.words || [];
+  if (S.mode === 'word' && words.length){
+    const curW = words.find(w => t >= w.start && t <= w.end) || words[0];
+    tx.textContent = isUpper ? curW.text.toUpperCase() : curW.text;
+    tx.style.color = S.accentColor;
+  } else if (['spotlight','lime','karaoke','wordbox','bounce','neon'].includes(tpl) && words.length){
+    tx.replaceChildren(...words.map(w => {
+      const sp = document.createElement('span');
+      const isAct = t >= w.start && t <= w.end;
+      sp.className = 'w' + (isAct ? ' act' : '');
+      if (isAct) sp.style.color = S.accentColor;
+      sp.textContent = isUpper ? w.text.toUpperCase() : w.text;
+      return sp;
+    }));
+  } else {
+    tx.textContent = isUpper ? active.text.toUpperCase() : active.text;
+  }
+}
+
+// Drag-to-place handle
+let drag = null;
+$('capHandle').addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, px: S.pos.x, py: S.pos.y };
+  $('capHandle').setPointerCapture(e.pointerId);
+  $('capHandle').classList.add('drag');
+  e.preventDefault();
+});
+$('capHandle').addEventListener('pointermove', e => {
+  if (!drag) return;
+  const r = $('stage').getBoundingClientRect();
+  S.pos.x = Math.max(8, Math.min(92, drag.px + (e.clientX - drag.x) / r.width * 100));
+  S.pos.y = Math.max(8, Math.min(94, drag.py + (e.clientY - drag.y) / r.height * 100));
+  $('capHandle').style.left = S.pos.x + '%';
+  $('capHandle').style.top = S.pos.y + '%';
+});
+const endDrag = () => { drag = null; $('capHandle').classList.remove('drag'); };
+$('capHandle').addEventListener('pointerup', endDrag);
+$('capHandle').addEventListener('pointercancel', endDrag);
+
+// Playback sync
+function tickPlayer(){
+  const m = mediaEl();
+  const d = m.duration || S.duration || 0, t = m.currentTime || 0;
+  $('timeLbl').textContent = `${fmt(t)} / ${fmt(d)}`;
+  if (d > 0) $('scrub').value = Math.round(t / d * 1000);
+  $('playBtn').textContent = m.paused ? '▶' : '⏸';
+  if (S.sec === 'text' && S.tab === 'text' && !S.editing){
+    document.querySelectorAll('#scriptList .w.now').forEach(el => el.classList.remove('now'));
+    document.querySelectorAll('#scriptList .w').forEach(el => {
+      if (t >= +el.dataset.s && t <= +el.dataset.e + 0.05) el.classList.add('now');
+    });
+  }
+  if (S.sec === 'subs') updateOverlay();
+}
+setInterval(tickPlayer, 80);
+$('playBtn').onclick = () => { const m = mediaEl(); m.paused ? m.play().catch(()=>{}) : m.pause(); };
+$('scrub').oninput = e => { const m = mediaEl(); const d = m.duration || S.duration || 0; if (d) m.currentTime = e.target.value / 1000 * d; };
+
+async function downloadSubtitle(fmtOverride){
+  const fmt = fmtOverride || $('subFmtSel').value;
+  const rows = S.sec === 'subs' ? S.segments : (S.tab === 'yt' ? S.yt : (S.tab === 'reel' ? S.reel : S.segments));
+  if (!rows.length) return;
+  const fd = new FormData();
+  fd.append('captions', JSON.stringify(rows));
+  fd.append('fmt', fmt);
+  fd.append('include_timestamps', $('txtTsChk').checked ? 'true' : 'false');
+  const r = await fetch('/api/export/subtitle', { method: 'POST', body: fd });
+  if (!r.ok) return toast('Export failed');
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SubtitleStudio.${fmt}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+  toast(`Saved SubtitleStudio.${fmt}`);
+}
+
+async function exportMp4(){
+  if (!S.file || !S.isVideo || !S.segments.length || S.busy) return;
+  setBusy(true);
+  setStatus('Rendering MP4 with burned-in captions…');
+  try{
+    const fd = new FormData();
+    fd.append('file', S.file);
+    fd.append('captions', JSON.stringify(S.segments));
+    fd.append('template', S.tpl);
+    fd.append('caption_mode', S.mode);
+    fd.append('font_size', String(S.size));
+    fd.append('position_x', String(S.pos.x));
+    fd.append('position_y', String(S.pos.y));
+    fd.append('text_color', S.textColor);
+    fd.append('accent_color', S.accentColor);
+    fd.append('font_name', 'auto');
+    fd.append('preview_height', String($('stage').clientHeight || 360));
+    const r = await fetch('/api/export/mp4', { method: 'POST', body: fd });
+    if (!r.ok){
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.detail || 'MP4 export failed');
+    }
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'SubtitleStudio-captioned.mp4';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    setStatus('MP4 export complete! Download started.', 'ok');
+    toast('MP4 saved!');
+  }catch(e){
+    setStatus(e.message, 'err');
+    toast('Export error: ' + e.message);
+  }finally{
+    setBusy(false);
+    updateButtons();
+  }
+}
+
+// Events
+$('navText').onclick = () => switchSec('text');
+$('navSubs').onclick = () => switchSec('subs');
+$('emptyOpen').onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => setFile(e.target.files[0]);
+const dz = $('dropZone');
+dz.ondragover = e => { e.preventDefault(); dz.classList.add('drag'); };
+dz.ondragleave = () => dz.classList.remove('drag');
+dz.ondrop = e => { e.preventDefault(); dz.classList.remove('drag'); setFile(e.dataTransfer.files[0]); };
+
+$('mainBtn').onclick = runTranscribe;
+$('dlSubBtn').onclick = () => downloadSubtitle();
+$('exportSrtBtn').onclick = () => downloadSubtitle('srt');
+$('exportMp4Btn').onclick = exportMp4;
+$('toSubsBtn').onclick = () => switchSec('subs');
+$('regroupBtn').onclick = () => {
+  const tplObj = S.templates.find(t => t.id === S.tpl);
+  regroupFor(S.wpl > 0 ? S.wpl : (tplObj?.default_words || 4));
+};
+$('editBtn').onclick = () => {
+  S.editing = !S.editing;
+  $('editBtn').textContent = S.editing ? '✓ Done' : 'Edit Text';
+  renderScript();
+};
+$('copyBtn').onclick = async () => {
+  const txt = activeList().map(g => g.text).join('\n');
+  if (!txt) return;
+  await navigator.clipboard.writeText(txt);
+  toast('Copied to clipboard!');
+};
+$('repAllBtn').onclick = () => {
+  const find = $('findInp').value.trim(), rep = $('repInp').value.trim();
+  if (!find) return;
+  const rx = new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+  let n = 0;
+  S.rawSegments.forEach(g => {
+    const next = g.text.replace(rx, () => { n++; return rep; });
+    if (next !== g.text) { g.text = next; syncEditedLine(g); }
+  });
+  toast(n ? `Replaced ${n} place${n>1?'s':''}` : 'Not found');
+  renderScript();
+};
+$('clearMarksBtn').onclick = () => {
+  S.rawSegments.forEach(g => (g.words || []).forEach(w => { w.p = 1; }));
+  renderScript();
+  toast('Yellow marks cleared');
+};
+document.querySelectorAll('#scriptTabs button').forEach(b => {
+  b.onclick = () => {
+    S.tab = b.dataset.tab;
+    document.querySelectorAll('#scriptTabs button').forEach(x => x.classList.toggle('on', x === b));
+    renderScript();
+  };
+});
+$('sizeRange').oninput = e => { S.size = +e.target.value; $('sizeOut').textContent = S.size + 'px'; updateOverlay(); };
+$('wplSel').onchange = e => {
+  S.wpl = +e.target.value;
+  if (S.rawSegments.length) {
+    const tplObj = S.templates.find(t => t.id === S.tpl);
+    regroupFor(S.wpl > 0 ? S.wpl : (tplObj?.default_words || 4));
+  }
+};
+$('modeSel').onchange = e => { S.mode = e.target.value; updateOverlay(); };
+$('textColor').oninput = e => { S.textColor = e.target.value; updateOverlay(); };
+$('accentColor').oninput = e => { S.accentColor = e.target.value; updateOverlay(); };
+document.querySelectorAll('#posPresets button').forEach(b => {
+  b.onclick = () => {
+    S.pos.y = +b.dataset.y;
+    document.querySelectorAll('#posPresets button').forEach(x => x.classList.toggle('on', x === b));
+    updateOverlay();
+  };
+});
+
+loadStatus();
+</script>
+</body>
+</html>

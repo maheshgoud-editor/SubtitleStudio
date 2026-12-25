@@ -2,6 +2,7 @@ fastapi>=0.110
 uvicorn[standard]>=0.27
 python-multipart>=0.0.9
 faster-whisper>=1.0.3
+numpy>=1.24
 deep-translator>=1.11.4
 imageio-ffmpeg>=0.5.1
 indic-transliteration>=2.3.70

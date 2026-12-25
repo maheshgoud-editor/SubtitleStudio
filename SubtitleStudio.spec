@@ -5,6 +5,8 @@ datas = [("static", "static")]
 binaries = []
 hiddenimports = [
     "app",
+    "mg_transcribe",
+    "mg_captions",
     "uvicorn.logging", "uvicorn.loops", "uvicorn.loops.auto",
     "uvicorn.protocols", "uvicorn.protocols.http",
     "uvicorn.protocols.websockets", "uvicorn.lifespan",
